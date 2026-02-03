@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Catálogo de Productos</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f2f2f2;
+    margin: 0;
+}
+
+.header {
+    padding: 20px;
+    background: #333;
+    text-align: center;
+}
+
+/* Buscador más grande */
+#buscador {
+    width: 90%;
+    padding: 14px;
+    font-size: 18px;
+    border-radius: 8px;
+}
+
+/* UNA SOLA COLUMNA */
+.contenedor {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
+    padding: 15px;
+}
+
+.cuadro {
+    background: white;
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    box-shadow: 0 0 5px rgba(0,0,0,0.2);
+}
+
+.cuadro img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 5px;
+}
+
+.titulo-arriba {
+    font-weight: bold;
+    margin-bottom: 5px;
+    font-size: 17px;
+}
+
+.titulo-abajo {
+    margin-top: 5px;
+    color: green;
+    font-weight: bold;
+    font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <input type="text" id="buscador" placeholder="Buscar producto..." onkeyup="filtrar()">
+</div>
+
+<div class="contenedor" id="contenedor"></div>
+
+<script>
+
+const URL_SHEETS = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQFD4z9EnkeB2Q1a-QYujDdt90iHjW-FDLxBGiIa55bM_HKQhWSmOnPsI5mN5ZWszyjxJ0ekMoOVU2c/pub?output=csv";
+
+async function cargarProductos() {
+    try {
+        let respuesta = await fetch(URL_SHEETS);
+        let datos = await respuesta.text();
+
+        let filas = datos.split("\n");
+
+        let contenedor = document.getElementById("contenedor");
+        contenedor.innerHTML = "";
+
+        for (let i = 1; i < filas.length; i++) {
+            let columnas = filas[i].split(",");
+
+            if (columnas.length < 3) continue;
+
+            let id = columnas[0].trim();
+            let titulo = columnas[1].trim();
+            let precio = columnas[2].trim();
+
+            let cuadro = document.createElement("div");
+            cuadro.className = "cuadro";
+
+            cuadro.innerHTML = `
+                <div class="titulo-arriba">${titulo}</div>
+                <img src="producto${id}.jpeg" alt="${titulo}">
+                <div class="titulo-abajo">${precio} BS</div>
+            `;
+
+            contenedor.appendChild(cuadro);
+        }
+    } catch (error) {
+        console.error("Error cargando productos:", error);
+        document.getElementById("contenedor").innerHTML = "<p style='color:red;'>Error cargando productos. Revisa tu enlace de Google Sheets.</p>";
+    }
+}
+
+function filtrar() {
+    let texto = document.getElementById("buscador").value.toLowerCase();
+    let cuadros = document.getElementsByClassName("cuadro");
+
+    for (let i = 0; i < cuadros.length; i++) {
+        let titulo = cuadros[i].getElementsByClassName("titulo-arriba")[0].innerText.toLowerCase();
+        cuadros[i].style.display = titulo.includes(texto) ? "" : "none";
+    }
+}
+
+window.onload = cargarProductos;
+
+</script>
+
+</body>
+</html>
